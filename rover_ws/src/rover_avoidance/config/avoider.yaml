@@ -1,0 +1,18 @@
+# Host-side avoidance parameters. Units: m, m/s, rad, rad/s, s.
+# Keep stop_distance above the firmware REFLEX_STOP_M (0.15 m) so the host normally acts
+# first and the firmware reflex is only the backstop.
+obstacle_avoider:
+  ros__parameters:
+    autostart: false
+    control_rate_hz: 20.0      # firmware watchdog is 500 ms: 10x margin
+    cruise_speed: 0.15
+    slow_speed: 0.07
+    slow_distance: 0.50
+    stop_distance: 0.30
+    clear_distance: 0.80
+    backup_speed: -0.08
+    backup_time: 0.8
+    turn_rate: 1.2
+    turn_angle: 1.92           # 110 deg
+    max_range: 4.0
+    sensor_timeout: 0.5
