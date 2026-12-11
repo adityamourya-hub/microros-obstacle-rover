@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project 4 layout (tmux). DEVICE=/dev/ttyUSB0 by default.
+# Terminal layout (tmux). DEVICE=/dev/ttyUSB0 by default.
 #   rover   : micro-ROS agent + obstacle avoider + static TFs
 #   watch   : sensor rates | range values | avoider state
 #   serial  : free shell (pio device monitor only works when the agent is NOT using the port)

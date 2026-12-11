@@ -19,4 +19,4 @@ echo "   wheels must NOT spin forward while the hand is there; remove the hand -
 
 step "5. Link loss: unplug USB for 3 s, plug back in; LED fast-blinks, then goes solid"
 timeout 15 ros2 topic hz /imu/data_raw
-echo; echo "Bench test complete. Record the numbers in INTERVIEW_QA.md -> 'Your hardware results'."
+echo; echo "Bench test complete. Jot the numbers down (see INTERVIEW_QA.md -> 'Your hardware results')."

@@ -1,4 +1,4 @@
-"""Project 4 host side: micro-ROS agent + obstacle avoider + static TFs.
+"""Host side: micro-ROS agent + obstacle avoider + static TFs.
 
     ros2 launch rover_avoidance rover.launch.py                          # USB serial
     ros2 launch rover_avoidance rover.launch.py transport:=udp4          # Wi-Fi firmware build

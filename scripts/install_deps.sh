@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project 4 dependencies: PlatformIO (firmware), micro-ROS agent (host), serial permissions.
+# Dependencies: PlatformIO (firmware), micro-ROS agent (host), serial permissions.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
