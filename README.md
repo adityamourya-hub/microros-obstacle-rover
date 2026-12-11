@@ -1,4 +1,5 @@
-# 4. micro-ROS Obstacle-Avoiding Rover
+#
+micro-ROS Obstacle-Avoiding Rover
 
 **ESP32 · micro-ROS · ROS 2** (résumé: Dec 2026 – Present)
 
