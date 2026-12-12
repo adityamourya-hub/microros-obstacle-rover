@@ -6,7 +6,35 @@ This is the hands-on-hardware project: real wiring, real voltage levels, real Qo
 
 **Stack:** ESP32 DevKit · micro-ROS (XRCE-DDS) · ROS 2 Jazzy · PlatformIO · TB6612FNG motor driver · HC-SR04 ultrasonic · MPU-6050 IMU.
 
-![Workstation and bench](docs/workstation_bench.png)
+## Demo: the avoidance state machine in a closed loop
+
+![Rover in a simulated room](docs/demo/room_run.gif)
+
+This animation is a real 90 s run of `demo/room_demo.py` (2026-12-12). It draws the same
+closed-loop room simulation the unit tests use: a 3 × 3 m room, an HC-SR04-like ±15° cone with
+1 cm noise and 3 % bogus echoes, a noisy gyro, and the repo's `Avoider` state machine with the
+defaults from `config/avoider.yaml`. The rover cruises, slows inside 0.5 m, backs up inside
+0.3 m, turns 110° on the gyro until 0.8 m is clear, and repeats. It drove 10.2 m without
+touching a wall (minimum clearance 11.8 cm) and passed through CRUISE → SLOW → BACKUP → TURN
+five times.
+
+This is **host-side logic in simulation**. The ESP32 firmware and micro-ROS link were not run
+for this capture.
+
+<details><summary>Unit tests (13 passed, incl. 5 closed-loop room seeds) + run output</summary>
+
+![Run log](docs/demo/run_log.png)
+
+</details>
+
+Reproduce with `pip install numpy opencv-python pillow pytest && python3 demo/room_demo.py`.
+
+<!-- Hardware slot: add a photo of the assembled rover and a short floor-test clip
+     (docs/demo/rover_photo.jpg, docs/demo/floor_test.gif) here. -->
+
+The picture below is a drawn **illustration** of the workstation and bench layout, not a photo:
+
+![Workstation and bench (illustration)](docs/workstation_bench.png)
 
 ## Hardware bench
 
