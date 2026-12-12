@@ -181,7 +181,4 @@ The suite includes a closed-loop 3 × 3 m room simulation — ±15° sensor cone
 
 Working on hardware: sensors publishing, avoidance FSM driving, safety rules verified. Honest gaps: one forward-facing ultrasonic leaves blind sides (a servo sweep or more sensors would fix it), there are no wheel encoders yet so there's no `/odom`, and motor control shares the main loop rather than a dedicated high-priority task. The natural next step is encoders → `/odom` → the EKF stack from the LiDAR–IMU fusion project.
 
-## Docs
 
-- [`INTERVIEW_QA.md`](INTERVIEW_QA.md) — micro-ROS vs rosserial, the reconnect state machine, QoS choices, ISR echo timing, why turns are 110°
-- [`docs/`](docs/) — bench diagram, wiring, architecture, room simulation
