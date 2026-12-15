@@ -1,5 +1,10 @@
 # micro-ROS Obstacle-Avoiding Rover
 
+<!-- portfolio-context -->
+**Research track — Control.** Embedded sensor-to-actuator integration and closed-loop control experiments. [Research index](https://github.com/adityamourya-hub).
+<!-- /portfolio-context -->
+
+
 A physical robot that treats an ESP32 as a first-class ROS 2 citizen: the microcontroller reads an ultrasonic sensor and IMU, publishes them as normal ROS 2 topics over micro-ROS, and turns `/cmd_vel` into motor PWM — while an obstacle-avoidance state machine on the laptop decides where to go.
 
 This is the hands-on-hardware project: real wiring, real voltage levels, real QoS problems on a constrained serial link.
