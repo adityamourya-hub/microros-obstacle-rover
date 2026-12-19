@@ -40,9 +40,9 @@ pip install numpy opencv-python pillow pytest && python3 demo/room_demo.py
 <!-- Hardware slot: add a photo of the assembled rover and a short floor-test clip
      (docs/demo/rover_photo.jpg, docs/demo/floor_test.gif) here. -->
 
-The picture below is a drawn **illustration** of the workstation and bench, not a photo:
 
-![Workstation and bench (illustration)](docs/workstation_bench.png)
+
+
 
 ---
 
