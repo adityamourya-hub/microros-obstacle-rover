@@ -46,9 +46,8 @@ The picture below is a drawn **illustration** of the workstation and bench, not 
 
 ---
 
-## Robotics concepts in this project
+## Robotics 
 
-New to robotics? Each concept below is used somewhere in this repo; the last column points to the code.
 
 | Concept | What it means | Where it lives here |
 |---|---|---|
@@ -95,7 +94,7 @@ flowchart LR
   end
 ```
 
-### Who is responsible for what
+### 
 
 | Layer | Runs on | Responsibility | If it fails |
 |---|---|---|---|
@@ -149,7 +148,7 @@ stateDiagram-v2
 
 ---
 
-## How it works, step by step
+## working
 
 **1. Ranging without blocking (firmware).** Every third 20 ms timer tick (60 ms, the HC-SR04's minimum ping interval) the firmware reads the result of the *previous* ping, publishes it, then fires the next ping. `echo_isr()` timestamps the echo's rising and falling edges, so the loop never waits inside `pulseIn()`. Distance is `width_us × 0.0001715` m. Out-of-range returns `+inf` (REP-117).
 
@@ -185,7 +184,7 @@ The host's stop distance (0.30 m) is larger than the firmware reflex (0.15 m), s
 
 ---
 
-## How professionals build this
+##
 
 This project uses the same pattern as commercial mobile robots, at hobby scale. The table shows where it already matches industry practice and what a production version would change.
 
