@@ -6,6 +6,8 @@ motors through a TB6612FNG using 20 kHz PWM.
 
 [Firmware](firmware/esp32_microros_rover/src/main.cpp) · [Wiring and flashing](firmware/esp32_microros_rover/WIRING_AND_FLASHING.md) · [Controller](rover_ws/src/rover_avoidance/rover_avoidance/avoidance_logic.py) · [Tests](rover_ws/src/rover_avoidance/test/test_avoidance_logic.py) · [Bring-up](#getting-started)
 
+[Watch the demo](#demo) · [Architecture](#architecture) · [Troubleshooting](#troubleshooting) · [Glossary](#rover-glossary)
+
 ## Five simulated room runs
 
 ![Five simulated trajectories for seeds 0 to 4, with minimum body-to-wall clearances of 5.05, 5.90, 19.00, 11.80 and 8.98 cm.](docs/room-traces.svg)
@@ -57,23 +59,6 @@ host controller without an ESP32 or a micro-ROS link.
 ```bash
 pip install numpy opencv-python pillow pytest && python3 demo/room_demo.py
 ```
-|---|---|---|
-| **Sense → decide → act loop** | Read sensors, choose an action and drive actuators. | ESP32 senses and acts; the host decides |
-| **Actuator / H-bridge** | A motor needs more current than a GPIO pin can give. An H-bridge (TB6612FNG) switches battery current through the motor in either direction. | `drive_motor()` in `main.cpp` |
-| **PWM** | Pulse-width modulation: switching fully on/off very fast. The duty cycle (fraction of time on) sets average voltage, so motor speed. Run at 20 kHz so it is inaudible. | `PWM_FREQ_HZ`, `pwm_write()` |
-| **Deadband compensation** | Below a minimum duty, gearmotors don't turn (static friction). Small commands are mapped onto `[MIN_PWM, 255]` so they still move the robot. | `speed_to_duty()` |
-| **Differential-drive kinematics** | Two driven wheels, one caster. A body speed `v` and turn rate `ω` become wheel speeds `v_L = v − ω·b/2`, `v_R = v + ω·b/2` (b = track width). | `update_motors()` |
-| **Time-of-flight ranging** | The HC-SR04 sends an ultrasonic ping and times the echo: `d = c·Δt / 2`, with c ≈ 343 m/s. | `ultrasonic_read()` |
-| **Interrupt (ISR)** | Hardware calls a function on a pin edge, so the main loop never blocks waiting for the echo. | `echo_isr()` |
-| **IMU / gyroscope** | Measures angular velocity. Integrating it over time gives the angle turned: `θ = Σ ω·Δt`. | `Avoider.step()`, TURN state |
-| **Median filter** | Takes the middle of the last N readings. One bogus echo cannot trigger a backup. | `filtered_range` (window 5) |
-| **Finite-state machine (FSM)** | Behaviour split into named states with explicit transitions. Easy to test and to explain. | `avoidance_logic.py` |
-| **Watchdog** | If commands stop arriving, assume the brain is dead and stop. | `CMD_TIMEOUT_MS = 500` |
-| **Reflex / safety layer** | A rule close to the hardware that overrides the planner. | `REFLEX_STOP_M = 0.15` |
-| **micro-ROS / XRCE-DDS** | A cut-down ROS 2 client for microcontrollers. It talks to an *agent* on the PC, which relays its topics onto the normal DDS network. | `create_entities()`, `micro_ros_agent` |
-| **QoS (best-effort vs reliable)** | Sensor streams use best-effort (a late IMU sample is useless, so never retry). Commands use reliable. Mismatched QoS means no data at all. | publishers in `main.cpp`, `qos_profile_sensor_data` in the node |
-| **Clock synchronisation** | The ESP32 has no real clock. `rmw_uros_sync_session()` aligns it with the agent so message timestamps make sense. | `stamp()` |
-| **REP-103 / REP-117 / REP-145** | ROS conventions: x-forward/y-left/z-up axes; `+inf` range means "nothing in range"; covariance `-1` means "no orientation estimate". | `sensor_timer_cb()`, `init_messages()` |
 
 ---
 
@@ -271,36 +256,61 @@ docker run -it --rm -v /dev:/dev --privileged --net=host microros/micro-ros-agen
 
 Fast-blinking LED = waiting for the agent. Solid = connected.
 
-### Bring it up
+### Check the rover over USB
+
+Run commands from the repository root. In each new terminal, load the ROS environment first.
 
 ```bash
-# 1. Agent: the ESP32 becomes a ROS 2 node
+source /opt/ros/jazzy/setup.bash
+source rover_ws/install/setup.bash
+```
+
+**Terminal 1** — Start one agent. Replace `/dev/ttyUSB0` with your board’s port.
+
+```bash
 ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 -b 115200
+```
+
+**Terminal 2** — Check the node and sensors. Press Ctrl+C after each `hz` or `echo` command to continue.
+
+```bash
 ros2 node list                      # /rover_base
 ros2 topic list                     # /imu/data_raw  /range  /cmd_vel
 
-# 2. Check the sensors
 ros2 topic hz /imu/data_raw         # ~50 Hz
 ros2 topic hz /range                # ~16 Hz
 ros2 topic echo /range --field range    # move your hand: the number follows it
 
 # 3. Bench test, wheels off the ground
 bash scripts/bench_test.sh          # forward, watchdog stop, turn, reflex stop, unplug/replug recovery
+```
 
-# 4. Autonomy on the floor
+### Run the controller
+
+After the bench checks, stop the standalone agent in Terminal 1 with Ctrl+C. The workstation script starts its own agent in tmux.
+
+```bash
 bash scripts/start_workstation.sh
+```
+
+In the tmux `shell` window, enable movement only when the area is clear. Use the `watch` window to monitor the controller state.
+
+```bash
 ros2 service call /avoider/enable std_srvs/srv/SetBool "{data: true}"
-ros2 topic echo /avoider/state --field data
+
+# Disable movement
+ros2 service call /avoider/enable std_srvs/srv/SetBool "{data: false}"
 ```
 
 For Wi-Fi instead of USB: set the credentials and agent IP in `config.h` (don't commit real ones), build `pio run -e esp32dev_wifi -t upload`, and run `micro_ros_agent udp4 --port 8888`.
 
-### Commands worth knowing
+### Diagnostics
+
+Run `pio` commands in `firmware/esp32_microros_rover/`.
 
 ```bash
 pio device monitor -b 115200        # serial monitor — ONLY when the agent is NOT running
 pio run -t clean_microros           # rebuild micro-ROS after changing distro/transport
-ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}}"
 ros2 topic info /range -v           # QoS: BEST_EFFORT
 dmesg | tail                        # which /dev/ttyUSB* the board got
 ```
@@ -358,6 +368,29 @@ The host state machine has been tested in simulation. The repository contains fi
 5. Servo-swept ultrasonic or 2–3 fixed sensors (or a low-cost 2D LiDAR).
 6. Feed `/odom` + IMU into the EKF from [lidar_imu_sensor](https://github.com/adityamourya-hub/lidar_imu_sensor), then run Nav2 as in [exploration_amr](https://github.com/adityamourya-hub/exploration_amr).
 7. Replace the bounce FSM with Nav2's [Collision Monitor](https://docs.nav2.org/configuration/packages/configuring-collision-monitor.html), which already accepts `sensor_msgs/Range` input.
+
+---
+
+## Rover glossary
+
+| Concept | How it works | Where to find it |
+|---|---|---|
+| **Sense → decide → act loop** | Read sensors, choose an action and drive actuators. | ESP32 senses and acts; the host decides |
+| **Actuator / H-bridge** | A motor needs more current than a GPIO pin can give. An H-bridge (TB6612FNG) switches battery current through the motor in either direction. | `drive_motor()` in `main.cpp` |
+| **PWM** | Pulse-width modulation: switching fully on/off very fast. The duty cycle (fraction of time on) sets average voltage, so motor speed. The PWM frequency is 20 kHz. | `PWM_FREQ_HZ`, `pwm_write()` |
+| **Deadband compensation** | Below a minimum duty, gearmotors don't turn (static friction). Small commands are mapped onto `[MIN_PWM, 255]` so they still move the robot. | `speed_to_duty()` |
+| **Differential-drive kinematics** | Two driven wheels, one caster. A body speed `v` and turn rate `ω` become wheel speeds `v_L = v − ω·b/2`, `v_R = v + ω·b/2` (b = track width). | `update_motors()` |
+| **Time-of-flight ranging** | The HC-SR04 sends an ultrasonic ping and times the echo: `d = c·Δt / 2`, with c ≈ 343 m/s. | `ultrasonic_read()` |
+| **Interrupt (ISR)** | Hardware calls a function on a pin edge, so the main loop never blocks waiting for the echo. | `echo_isr()` |
+| **IMU / gyroscope** | Measures angular velocity. Integrating it over time gives the angle turned: `θ = Σ ω·Δt`. | `Avoider.step()`, TURN state |
+| **Median filter** | Takes the middle of the last N readings. One bogus echo cannot trigger a backup. | `filtered_range` (window 5) |
+| **Finite-state machine (FSM)** | Behaviour split into named states with explicit transitions. Easy to test and to explain. | `avoidance_logic.py` |
+| **Watchdog** | If commands stop arriving, the firmware requests a stop on the next motor update after the timeout. | `CMD_TIMEOUT_MS = 500` |
+| **Reflex / safety layer** | A rule close to the hardware that overrides the planner. | `REFLEX_STOP_M = 0.15` |
+| **micro-ROS / XRCE-DDS** | A cut-down ROS 2 client for microcontrollers. It talks to an *agent* on the PC, which relays its topics onto the normal DDS network. | `create_entities()`, `micro_ros_agent` |
+| **QoS (best-effort vs reliable)** | Sensor streams use best-effort (a late IMU sample is useless, so never retry). Commands use reliable. Mismatched QoS means no data at all. | publishers in `main.cpp`, `qos_profile_sensor_data` in the node |
+| **Clock synchronisation** | The ESP32 has no real clock. `rmw_uros_sync_session()` aligns it with the agent so message timestamps make sense. | `stamp()` |
+| **REP-103 / REP-117 / REP-145** | ROS conventions: x-forward/y-left/z-up axes; `+inf` range means "nothing in range"; covariance `-1` means "no orientation estimate". | `sensor_timer_cb()`, `init_messages()` |
 
 ---
 
