@@ -404,7 +404,5 @@ maps the peripheral signals to the ESP32 pins used here.
 
 Part of a set of robotics projects that share one [workstation](https://github.com/adityamourya-hub/workstation): [exploration_amr](https://github.com/adityamourya-hub/exploration_amr) (SLAM + Nav2) · [lidar_imu_sensor](https://github.com/adityamourya-hub/lidar_imu_sensor) (EKF fusion) · [gps_spoofing_detection](https://github.com/adityamourya-hub/gps_spoofing_detection) (drone integrity monitoring) · [fpga_dvs_event_processing](https://github.com/adityamourya-hub/fpga_dvs_event_processing) (event-camera filtering on FPGA).
 
-## Docs
-
-- [`INTERVIEW_QA.md`](INTERVIEW_QA.md) — micro-ROS vs rosserial, the reconnect FSM, QoS choices, likely follow-up questions
+#
 - [`firmware/esp32_microros_rover/WIRING_AND_FLASHING.md`](firmware/esp32_microros_rover/WIRING_AND_FLASHING.md) — pin table and flashing steps
