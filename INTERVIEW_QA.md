@@ -1,19 +1,14 @@
-# Project 4: micro-ROS Obstacle-Avoiding Rover
+# ESP32 rover design questions
 
-> **Deeper interview Q&A.** The workstation walkthrough (setup, screen, step-by-step workflow, commands) is in [README.md](README.md). Paths in the tables below are relative to the workspace `src/` folder.
+[Firmware](firmware/esp32_microros_rover) · [Host controller](rover_ws/src/rover_avoidance) · [Simulation results](README.md#five-simulated-room-runs)
 
+## What runs on each side?
 
-**Stack:** ESP32 · micro-ROS (rclc, PlatformIO) · ROS 2 Jazzy · HC-SR04 ultrasonic · MPU-6050 IMU · TB6612FNG motor driver
-
-Firmware: [`firmware/esp32_microros_rover`](firmware/esp32_microros_rover). Host side: [`rover_ws/src/rover_avoidance`](rover_ws/src/rover_avoidance).
-
-## 30-second pitch
-
-> "A two-wheel rover where an ESP32 runs micro-ROS, so the microcontroller is a normal ROS 2 node. It publishes
-> ultrasonic range and IMU data and subscribes to `/cmd_vel`. The avoidance decisions run on the ROS 2 host as a
-> small state machine: cruise, slow, back up, then turn by a gyro-measured angle. The firmware keeps two safety rules
-> that work even if the host crashes: a 500 ms command watchdog and a reflex stop at 15 cm. It also reconnects
-> to the agent on its own after a link drop, with no reboot."
+The ESP32 handles sensing, differential drive and command limits. The ROS 2
+host filters range readings, decides when to reverse and integrates gyro
+readings during turns. Five simulated room runs exercised the Python
+controller. Testing the firmware timeout and actual braking distance
+requires a separate bench run.
 
 ## Architecture
 
@@ -72,12 +67,12 @@ rosserial was ROS 1 only. A custom protocol means writing framing, versioning an
 
 **2. Why is avoidance on the host and not the MCU?**
 Decisions change often and are easier to test in Python. The FSM is unit-tested with a simulated room.
-The MCU keeps only what must work even when everything else fails: the watchdog and the reflex stop. That is defence in depth: the host acts at 0.30 m, the firmware at 0.15 m.
+The host backs up below 30 cm. The MCU suppresses forward speed below 15 cm if the range update is younger than 200 ms. The local command timeout also runs on the MCU.
 
 **3. Explain the reconnection state machine.**
 `WAITING_AGENT` pings the agent every 500 ms. `AGENT_AVAILABLE` creates the node, publishers, subscription, timer and executor.
 `AGENT_CONNECTED` spins the executor and pings every 1 s. When a ping fails, `AGENT_DISCONNECTED` destroys the entities (with a zero session timeout, because the agent is gone) and goes back to waiting.
-`update_motors()` runs in every state, so safety never pauses.
+`update_motors()` runs after each pass through the state machine. Blocking calls can delay the timeout check.
 
 **4. QoS choices?**
 Sensors are **best-effort**: a late IMU sample is worthless, and retries over a 115200-baud link would stall the stream.
@@ -88,12 +83,13 @@ Sensors are **best-effort**: a late IMU sample is worthless, and retries over a 
 The ISR timestamps both edges of the echo pin, and the timer reads the previous ping's result before firing the next one. Pings are 60 ms apart, which is the HC-SR04's minimum cycle to avoid hearing the last ping's echoes.
 
 **6. Why turn by gyro angle and not by time?**
-Battery voltage, floor friction and motor differences all change the turn rate, so a timed turn is different every time. Integrating gyro z gives the actual angle.
+Battery voltage, floor friction and motor differences all change the turn rate, so a timed turn is different every time. Integrating the magnitude of gyro z estimates the angle turned. Bias and vibration can affect that estimate.
 
 **7. Why turn 110° and not 90°?**
 With a single forward sensor the robot is blind to the sides. After a 90° turn it often drives parallel to the wall it just faced, and small heading errors bring it into a glancing contact.
-In a 20 × 10 min closed-loop room sweep, turning 110° and requiring 0.8 m of clear space before driving raised the minimum wall clearance from about 2 cm to 5 cm.
-The same test showed that a zero-width beam model collides every run, so the sensor's real cone width matters too.
+The controller requires at least 110° of accumulated rotation and 0.8 m
+of clearance to exit a turn. The [five room runs](README.md#five-simulated-room-runs)
+show how the paths depend on the initial pose and sensor noise.
 
 **8. Why the median filter?**
 HC-SR04 readings spike from soft surfaces, angled walls (the echo reflects away) and cross-talk. One bogus 5 cm reading must not trigger a backup.
@@ -113,12 +109,9 @@ With serial transport, the UART is the micro-ROS link, and any stray byte corrup
 - *Time sync?* `rmw_uros_sync_session` aligns the ESP32 clock with the agent, so header stamps are comparable with host data (for TF and message_filters).
 - *Wi-Fi vs serial?* Wi-Fi gives freedom but adds latency spikes and drops. Serial is deterministic but tethered. The best-effort sensor QoS tolerates Wi-Fi loss, and the watchdog covers command loss.
 
-## Your hardware results (fill in)
+## What still needs measurement?
 
-| Measurement | Value |
-|---|---|
-| IMU publish rate (`ros2 topic hz /imu/data_raw`) | ___ Hz |
-| Range rate | ___ Hz |
-| Agent reconnect time after unplug/replug | ___ s |
-| Stop distance at cruise speed (host stop / firmware reflex) | ___ cm / ___ cm |
-| Gyro turn accuracy (commanded 110°, measured) | ___ ° |
+The [bench procedure](firmware/esp32_microros_rover/WIRING_AND_FLASHING.md)
+covers wheel direction and command limits. Record delivered topic rates,
+reconnection time, command-to-zero-PWM delay, stopping distance and measured
+turn angle before comparing a physical rover with the simulation.

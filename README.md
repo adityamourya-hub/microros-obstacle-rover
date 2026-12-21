@@ -1,31 +1,52 @@
-# micro-ROS Obstacle-Avoiding Rover
+# ESP32 obstacle-avoiding rover with micro-ROS
 
-<!-- portfolio-context -->
-**Research track — Control.** Embedded sensor-to-actuator integration and closed-loop control experiments. [Research index](https://github.com/adityamourya-hub).
-<!-- /portfolio-context -->
+A ROS 2 host chooses a speed and turn rate. The ESP32 times ultrasonic
+echoes with a GPIO interrupt, reads an MPU-6050 over I²C and drives two
+motors through a TB6612FNG using 20 kHz PWM.
 
-A two-wheel rover in which an **ESP32 runs as an ordinary ROS 2 node** through micro-ROS. The microcontroller reads an ultrasonic range sensor and an IMU, publishes them as standard ROS 2 topics, and turns `/cmd_vel` into motor PWM. A reactive state machine on the laptop decides where to drive. Two safety rules live on the microcontroller, so a crashed laptop or a dropped link cannot drive the rover into a wall.
+[Firmware](firmware/esp32_microros_rover/src/main.cpp) · [Wiring and flashing](firmware/esp32_microros_rover/WIRING_AND_FLASHING.md) · [Controller](rover_ws/src/rover_avoidance/rover_avoidance/avoidance_logic.py) · [Tests](rover_ws/src/rover_avoidance/test/test_avoidance_logic.py) · [Bring-up](#getting-started)
 
-**Stack:** ESP32 DevKit v1 · micro-ROS (rclc, XRCE-DDS) · ROS 2 Jazzy · PlatformIO · TB6612FNG H-bridge · HC-SR04 ultrasonic · MPU-6050 IMU · Python 3
+## Five simulated room runs
 
-| | |
+![Five simulated trajectories for seeds 0 to 4, with minimum body-to-wall clearances of 5.05, 5.90, 19.00, 11.80 and 8.98 cm.](docs/room-traces.svg)
+
+**All 13 host tests passed.** In five two-minute runs, the simulated
+rover travelled 12.71–14.03 m per run without touching a wall. Seed 0
+came closest at **5.05 cm**. Each plot shows the centre path. The test
+subtracts a 6 cm body allowance from the nearest wall distance.
+
+The test advances the controller every 20 ms, samples five rays within
+±15° every 60 ms and adds range noise, occasional false echoes and gyro
+noise. The ROS node defaults to 20 Hz. The test runs the Python controller
+directly, so these clearances do not establish hardware stopping distance,
+ESP32 timing or micro-ROS delivery rates.
+
+Run from the repository root with Python and pytest. ROS and a board are
+optional for this test.
+
+```bash
+(cd rover_ws/src/rover_avoidance && python3 -m pytest -q test/)
+```
+
+## Where a motor command can change
+
+| Check | What the code does |
 |---|---|
-| **Robot type** | Differential-drive ground rover |
-| **Robotics layers covered** | Embedded I/O · actuation · sensing · reactive control · middleware · safety |
-| **Runs on** | ESP32 (firmware, C++) + Ubuntu laptop (ROS 2 node, Python) |
-| **Status** | Host logic tested in closed-loop simulation (13/13 tests). Firmware and wiring documented; see [Status](#status-limits-and-roadmap) |
+| Host controller | Uses the median of up to five ranges. Slows below 50 cm and backs up below 30 cm. After 0.5 s without a range update, commands zero velocity. |
+| ESP32 command timeout | When the most recent command is more than 500 ms old, `update_motors()` sets both linear and angular velocity to zero. The loop must run for the check to take effect. |
+| ESP32 forward limit | If the last range update is less than 200 ms old and below 15 cm, positive linear velocity becomes zero. Turning and reversing remain possible. A stale update or an infinite range does not trigger this rule. |
 
-**Contents:** [Demo](#demo) · [Concepts](#robotics-concepts-in-this-project) · [Architecture](#architecture) · [How it works](#how-it-works-step-by-step) · [How it's done in industry](#how-professionals-build-this) · [Getting started](#getting-started) · [Testing](#testing-and-verification) · [Roadmap](#status-limits-and-roadmap)
-
----
+The [firmware constants](firmware/esp32_microros_rover/include/config.h)
+set these local limits. The 500 ms value is a software threshold.
+Agent calls, scheduling and mechanical braking affect the actual stop.
 
 ## Demo
 
 ![Rover in a simulated room](docs/demo/room_run.gif)
 
-A 90 s run of `demo/room_demo.py`, captured 2026-12-12. It is the same closed-loop room simulation the unit tests use: a 3 × 3 m room, an HC-SR04-like ±15° cone with 1 cm noise and 3 % bogus echoes, a noisy gyro, and the repo's own `Avoider` state machine with the defaults from `config/avoider.yaml`. The rover cruises, slows inside 0.5 m, backs up inside 0.3 m, turns 110° on the gyro until 0.8 m ahead is clear, and repeats. It drove 10.2 m without touching a wall (minimum clearance 11.8 cm) and went through CRUISE → SLOW → BACKUP → TURN five times.
-
-> This is **host-side logic in simulation**. The ESP32 firmware and the micro-ROS link were not running for this capture.
+This [90-second simulation](demo/room_demo.py) uses seed 3. The rover
+covers 10.2 m and comes within 11.8 cm of a wall. The animation runs the
+host controller without an ESP32 or a micro-ROS link.
 
 <details><summary>Unit tests (13 passed, including 5 closed-loop room seeds) and run output</summary>
 
@@ -37,21 +58,11 @@ A 90 s run of `demo/room_demo.py`, captured 2026-12-12. It is the same closed-lo
 pip install numpy opencv-python pillow pytest && python3 demo/room_demo.py
 ```
 
-<!-- Hardware slot: add a photo of the assembled rover and a short floor-test clip
-     (docs/demo/rover_photo.jpg, docs/demo/floor_test.gif) here. -->
-
-
-
-
-
----
-
-## Robotics 
-
+## Robotics concepts
 
 | Concept | What it means | Where it lives here |
 |---|---|---|
-| **Sense → decide → act loop** | Every robot repeats: read sensors, choose an action, drive actuators. | ESP32 senses and acts; the host decides |
+| **Sense → decide → act loop** | Read sensors, choose an action and drive actuators. | ESP32 senses and acts; the host decides |
 | **Actuator / H-bridge** | A motor needs more current than a GPIO pin can give. An H-bridge (TB6612FNG) switches battery current through the motor in either direction. | `drive_motor()` in `main.cpp` |
 | **PWM** | Pulse-width modulation: switching fully on/off very fast. The duty cycle (fraction of time on) sets average voltage, so motor speed. Run at 20 kHz so it is inaudible. | `PWM_FREQ_HZ`, `pwm_write()` |
 | **Deadband compensation** | Below a minimum duty, gearmotors don't turn (static friction). Small commands are mapped onto `[MIN_PWM, 255]` so they still move the robot. | `speed_to_duty()` |
@@ -76,7 +87,7 @@ pip install numpy opencv-python pillow pytest && python3 demo/room_demo.py
 
 ```mermaid
 flowchart LR
-  subgraph ESP32["ESP32 firmware (hard real-time, always on)"]
+  subgraph ESP32["ESP32 firmware"]
     US["HC-SR04<br/>echo timed by ISR"] --> TMR["rclc timer<br/>50 Hz"]
     IMU["MPU-6050<br/>I2C, 44 Hz LPF"] --> TMR
     TMR -->|"/imu/data_raw<br/>best-effort, 50 Hz"| XRCE["XRCE-DDS client"]
@@ -94,12 +105,12 @@ flowchart LR
   end
 ```
 
-### 
+### Responsibilities and failure modes
 
 | Layer | Runs on | Responsibility | If it fails |
 |---|---|---|---|
-| Firmware | ESP32 | Read sensors, publish, drive motors, enforce safety rules | Rover stops (board resets with motors off) |
-| Transport | USB serial / Wi-Fi + agent | Carry topics between XRCE and DDS | Watchdog stops motors within 500 ms; firmware reconnects on its own |
+| Firmware | ESP32 | Read sensors, publish, drive motors, enforce safety rules | A blocked loop can delay motor updates |
+| Transport | USB serial / Wi-Fi + agent | Carry topics between XRCE and DDS | A command timeout requests a stop when the loop runs. The agent state machine retries the connection. |
 | Decision | Laptop node | Choose `v`, `ω` from range and gyro | `/cmd_vel` stops, watchdog stops motors |
 
 This split is the main design idea. Safety must not depend on the most complex, least reliable part of the system.
@@ -116,7 +127,7 @@ This split is the main design idea. Safety must not depend on the most complex, 
 
 ### Firmware connection state machine
 
-The firmware follows the standard micro-ROS reconnection pattern: it keeps the motors safe while the agent is missing and rebuilds every entity when the agent comes back, with no reboot.
+When the firmware detects a disconnect, it destroys the ROS entities and clears the stored command. It recreates the entities when the agent responds again.
 
 ```mermaid
 stateDiagram-v2
@@ -148,28 +159,25 @@ stateDiagram-v2
 
 ---
 
-## working
+## Control loop
 
 **1. Ranging without blocking (firmware).** Every third 20 ms timer tick (60 ms, the HC-SR04's minimum ping interval) the firmware reads the result of the *previous* ping, publishes it, then fires the next ping. `echo_isr()` timestamps the echo's rising and falling edges, so the loop never waits inside `pulseIn()`. Distance is `width_us × 0.0001715` m. Out-of-range returns `+inf` (REP-117).
 
-**2. IMU publishing (firmware).** The MPU-6050 runs at ±4 g / ±500 °/s with a 44 Hz on-chip low-pass filter, which is below the 50 Hz publish rate, so it acts as an anti-aliasing filter. Covariances come from datasheet noise density; orientation covariance is `-1` because no orientation is estimated.
+**2. IMU publishing (firmware).** The MPU-6050 runs at ±4 g / ±500 °/s with a 44 Hz on-chip low-pass filter. This cutoff exceeds the 25 Hz Nyquist frequency of a 50 Hz stream, so higher frequencies can still alias. Covariances come from datasheet noise density; orientation covariance is `-1` because no orientation is estimated.
 
 **3. Deciding (host).** `obstacle_avoider` feeds every range into `Avoider.on_range()` and every gyro z into `on_gyro()`, then calls `step()` at 20 Hz. Staleness uses *receive time*, not the header stamp, because the question is "when did *I* last hear from the sensor?" The node publishes `/cmd_vel` on every tick, including zeros, so the watchdog stays fed and "stopped on purpose" looks different from "link lost".
 
-**4. Turning by measurement, not by time.** TURN integrates `|ω_z|·Δt` until 110°. A timed turn varies with battery voltage and floor friction; a gyro-measured one doesn't. The turn is deliberately more than 90°: after a head-on stop, a 90° turn leaves the rover running parallel to the wall, where a forward sensor sees nothing. In the closed-loop test (20 × 10 min) that raised minimum wall clearance from about 2 cm (80°) to 5 cm.
+**4. Turning using the gyro.** The controller integrates the magnitude of
+yaw rate over time. It resumes cruising when the turn reaches 110° and the
+filtered range reaches 0.8 m. A 90° turn after a head-on approach would
+leave the rover parallel to the wall, where a forward sensor has poor
+visibility. Gyro drift and wheel slip still affect the path.
 
-**5. Acting with a safety gate (firmware).** `update_motors()` runs in every loop iteration, in every connection state:
-
-```text
-if no /cmd_vel for 500 ms           -> v = ω = 0          (watchdog)
-if fresh range < 0.15 m and v > 0   -> v = 0              (reflex: turning and reversing still allowed)
-v_L = v − ω·b/2,  v_R = v + ω·b/2   (b = 0.13 m)
-duty = MIN_PWM + |v_wheel|/v_max · (255 − MIN_PWM)   (deadband compensation)
-```
-
-The host's stop distance (0.30 m) is larger than the firmware reflex (0.15 m), so the host normally acts first and the reflex is only the backstop.
-
----
+**5. Driving the wheels.** After applying the [command limits](#where-a-motor-command-can-change),
+the firmware computes `left = v − ω × 0.13 / 2` and `right = v + ω × 0.13 / 2`
+in m/s. It normalizes each speed by 0.45 m/s, clips at full duty and
+returns zero below 2% of full speed. Otherwise it maps magnitude into
+70–255 and uses the sign for direction. These are open-loop settings.
 
 ## Key design decisions
 
@@ -184,7 +192,7 @@ The host's stop distance (0.30 m) is larger than the firmware reflex (0.15 m), s
 
 ---
 
-##
+## Production considerations
 
 This project uses the same pattern as commercial mobile robots, at hobby scale. The table shows where it already matches industry practice and what a production version would change.
 
@@ -215,7 +223,7 @@ This project uses the same pattern as commercial mobile robots, at hobby scale. 
 | USB cable | Flashing, serial micro-ROS link, bench power |
 | Multimeter, jumper wires | Wiring checks — a common ground is not optional |
 
-Pin assignments are in [`include/config.h`](firmware/esp32_microros_rover/include/config.h). Strapping pins (GPIO 0, 2, 5, 12, 15) are avoided for motor and sensor I/O; GPIO 2 is used only for the status LED. Wiring diagram: [`docs/wiring.png`](docs/wiring.png) · pin table and flashing notes: [`WIRING_AND_FLASHING.md`](firmware/esp32_microros_rover/WIRING_AND_FLASHING.md)
+[Open the wiring diagram](docs/wiring.svg). Pin assignments are in [`include/config.h`](firmware/esp32_microros_rover/include/config.h). Strapping pins (GPIO 0, 2, 5, 12, 15) are avoided for motor and sensor I/O; GPIO 2 is used only for the status LED.
 
 ---
 
@@ -262,9 +270,7 @@ docker run -it --rm -v /dev:/dev --privileged --net=host microros/micro-ros-agen
 ### Flash the firmware (USB only, no battery yet)
 
 ```bash
-cd firmware/esp32_microros_rover
-pio run -e esp32dev                 # first build compiles micro-ROS: several minutes
-pio run -e esp32dev -t upload
+(cd firmware/esp32_microros_rover && pio run -e esp32dev -t upload)
 ```
 
 Fast-blinking LED = waiting for the agent. Solid = connected.
@@ -308,19 +314,19 @@ dmesg | tail                        # which /dev/ttyUSB* the board got
 ## Testing and verification
 
 ```bash
-cd rover_ws/src/rover_avoidance && python3 -m pytest -q test/   # 13 passed (re-checked 2026-12-19)
+(cd rover_ws/src/rover_avoidance && python3 -m pytest -q test/ -k closed_loop_room)
 ```
 
 | Level | What is checked | How |
 |---|---|---|
 | Unit | Each FSM transition, median filter, staleness, STUCK latch | `test_avoidance_logic.py` |
-| Closed-loop simulation | No wall contact in a 3 × 3 m room with sensor cone, noise and bogus echoes (5 seeds × 2 min in CI; a 20 × 10 min sweep was also run) | same file + `demo/room_demo.py` |
-| Bench (hardware) | Wheel direction, 500 ms watchdog, turn direction, reflex stop, unplug/replug recovery | `scripts/bench_test.sh` |
-| Floor (hardware) | Stop distance at cruise speed; commanded vs measured turn angle | manual, with `/avoider/state` and a tape measure |
+| Closed-loop simulation | No wall contact in a 3 × 3 m room with sensor cone, noise and bogus echoes (5 seeds × 2 min) | [Parameterized room test](rover_ws/src/rover_avoidance/test/test_avoidance_logic.py) |
+| Bench procedure, pending | Wheel direction, 500 ms watchdog, turn direction, reflex stop, unplug/replug recovery | `scripts/bench_test.sh` |
+| Floor procedure, pending | Stop distance at cruise speed; commanded vs measured turn angle | manual, with `/avoider/state` and a tape measure |
 
 ---
 
-## Things that bit me
+## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -337,9 +343,9 @@ cd rover_ws/src/rover_avoidance && python3 -m pytest -q test/   # 13 passed (re-
 
 ## Status, limits and roadmap
 
-**Works:** host FSM verified in closed-loop simulation; firmware implements sensing, PWM, watchdog, reflex stop and reconnection.
+The host state machine has been tested in simulation. The repository contains firmware and a bench procedure. Physical test measurements are still needed.
 
-**Honest gaps**
+**Limitations**
 
 - One forward ultrasonic sensor leaves the sides blind (thin chair legs and walls at a glancing angle are missed).
 - No wheel encoders, so no `/odom` and no closed-loop wheel speed; speed depends on battery voltage.
@@ -359,15 +365,11 @@ cd rover_ws/src/rover_avoidance && python3 -m pytest -q test/   # 13 passed (re-
 
 ---
 
-## Where to study each concept
+## Further reading
 
-| Topic | Study |
-|---|---|
-| Electronics, PWM, H-bridges, interrupts, I2C | Handbook ch. 5 (electronics & embedded); ESP32 and TB6612FNG datasheets |
-| Ultrasonic and IMU sensing, filtering | Handbook ch. 6 (sensors & signal processing) |
-| Differential-drive kinematics | Handbook ch. 12.1; *Modern Robotics* ch. 13 |
-| State machines, safety layers | Handbook ch. 14 and 18 |
-| micro-ROS, QoS, ROS 2 basics | Handbook ch. 13; [micro.ros.org](https://micro.ros.org/docs/) |
+The [micro-ROS documentation](https://micro.ros.org/) covers the client
+and agent. The [wiring guide](firmware/esp32_microros_rover/WIRING_AND_FLASHING.md)
+maps the peripheral signals to the ESP32 pins used here.
 
 ## Related projects
 

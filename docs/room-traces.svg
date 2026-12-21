@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 498" width="1120" height="498" role="img" aria-labelledby="title desc">
+  <title id="title">Five paths through the same 3 × 3 m room</title>
+  <desc id="desc">Controller test trajectories for five seeds. Each run lasts two minutes. Green paths show the centre of the robot and orange diamonds mark the closest approach to a wall.</desc>
+  <rect x="0" y="0" width="1120" height="498" rx="12" fill="#f6f8fc" stroke="none" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1120" height="7" rx="0" fill="#00695e" stroke="none" stroke-width="1.5"/>
+  <text x="35" y="43" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#00695e" text-anchor="start">ESP32 ROVER  /  HOST SIMULATION</text>
+  <text x="1085" y="43" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#4b627e" text-anchor="end">120 s per seed</text>
+  <text x="34" y="88" font-family="Arial, Helvetica, sans-serif" font-size="35" font-weight="700" fill="#112540" text-anchor="start">Five paths through the same 3 × 3 m room</text>
+  <text x="130" y="132" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#4b627e" text-anchor="middle">SEED 0</text>
+  <rect x="32" y="151" width="196" height="196" rx="1" fill="#fff" stroke="#112540" stroke-width="2.4"/>
+  <path d="M97.33333333333333 151v196M32 216.33333333333331h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M162.66666666666666 151v196M32 281.66666666666663h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M152.5 232.15 L197.42 256.63 L209.22 263.07 L205.55 261.06 L205.55 261.06 L206.02 181.69 L206.09 169.89 L206.06 174.07 L206.06 174.07 L204.89 315.77 L204.78 328.67 L204.82 324.38 L204.82 324.38 L216.6 209.15 L220.59 170.11 L220.15 174.37 L220.15 174.37 L176.72 316.66 L173.12 328.47 L174.34 324.47 L174.34 324.47 L197.24 323.25 L209.57 322.6 L205.39 322.82 L205.39 322.82 L108.52 334.75 L67.66 339.78 L71.92 339.26 L71.92 339.26" fill="none" stroke="#00695e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="152.5" cy="232.15" r="6" fill="#244eac" stroke="#fff" stroke-width="1.5"/>
+  <path d="M67.66 339.78 m0 -8 l8 8 -8 8 -8 -8Z" fill="#b73a17" stroke="white" stroke-width="1.5"/>
+  <text x="130" y="388" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b73a17" text-anchor="middle">5.05 cm</text>
+  <text x="130" y="418" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#4b627e" text-anchor="middle">12.71 m driven</text>
+  <text x="345" y="132" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#4b627e" text-anchor="middle">SEED 1</text>
+  <rect x="247" y="151" width="196" height="196" rx="1" fill="#fff" stroke="#112540" stroke-width="2.4"/>
+  <path d="M312.3333333333333 151v196M247 216.33333333333331h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M377.66666666666663 151v196M247 281.66666666666663h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M321.11 226.3 L317.3 182.37 L316.23 170.06 L316.6 174.33 L316.6 174.33 L277.87 192.37 L266.42 197.7 L270.31 195.89 L270.31 195.89 L299.89 175.6 L314.14 165.82 L310.69 168.18 L310.69 168.18 L277.67 173.91 L265.23 176.07 L269.35 175.35 L269.35 175.35 L411.6 171.75 L424.22 171.43 L420.04 171.53 L420.04 171.53 L278.39 175.46 L265.77 175.81 L270.05 175.7 L270.05 175.7 L412.31 178.92 L424.66 179.2 L420.48 179.1 L420.48 179.1 L330.57 164.2 L297.81 158.77 L302.04 159.47 L302.04 159.47" fill="none" stroke="#00695e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="321.11" cy="226.3" r="6" fill="#244eac" stroke="#fff" stroke-width="1.5"/>
+  <path d="M297.81 158.77 m0 -8 l8 8 -8 8 -8 -8Z" fill="#b73a17" stroke="white" stroke-width="1.5"/>
+  <text x="345" y="388" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b73a17" text-anchor="middle">5.90 cm</text>
+  <text x="345" y="418" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#4b627e" text-anchor="middle">12.75 m driven</text>
+  <text x="560" y="132" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#4b627e" text-anchor="middle">SEED 2</text>
+  <rect x="462" y="151" width="196" height="196" rx="1" fill="#fff" stroke="#112540" stroke-width="2.4"/>
+  <path d="M527.3333333333334 151v196M462 216.33333333333331h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M592.6666666666666 151v196M462 281.66666666666663h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M589.79 219.74 L493.32 255.54 L480.46 260.31 L484.38 258.86 L484.38 258.86 L537.49 318.38 L548.45 330.67 L545.67 327.55 L545.67 327.55 L492.82 324.76 L480.76 324.12 L485.04 324.35 L485.04 324.35 L627.34 324.67 L639.69 324.7 L635.4 324.69 L635.4 324.69 L493.72 327.43 L480.55 327.68 L484.84 327.6 L484.84 327.6 L625.96 327.92 L639.95 327.95 L635.77 327.94 L635.77 327.94 L492.72 316.95 L487.79 316.57" fill="none" stroke="#00695e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="589.79" cy="219.74" r="6" fill="#244eac" stroke="#fff" stroke-width="1.5"/>
+  <path d="M548.45 330.67 m0 -8 l8 8 -8 8 -8 -8Z" fill="#b73a17" stroke="white" stroke-width="1.5"/>
+  <text x="560" y="388" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b73a17" text-anchor="middle">19.00 cm</text>
+  <text x="560" y="418" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#4b627e" text-anchor="middle">14.03 m driven</text>
+  <text x="775" y="132" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#4b627e" text-anchor="middle">SEED 3</text>
+  <rect x="677" y="151" width="196" height="196" rx="1" fill="#fff" stroke="#112540" stroke-width="2.4"/>
+  <path d="M742.3333333333334 151v196M677 216.33333333333331h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M807.6666666666666 151v196M677 281.66666666666663h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M757.88 246.11 L827.09 319.85 L837.23 330.66 L834.3 327.53 L834.3 327.53 L852.76 286.19 L861.37 266.9 L859.67 270.72 L859.67 270.72 L850.03 316.76 L847.78 327.5 L848.66 323.31 L848.66 323.31 L850.34 182.2 L850.48 169.85 L850.43 174.03 L850.43 174.03 L848.41 315.72 L848.24 327.8 L848.3 323.51 L848.3 323.51 L853.36 182.48 L853.8 170.14 L853.65 174.32 L853.65 174.32 L848.23 315.92 L847.77 327.99 L847.93 323.71 L847.93 323.71" fill="none" stroke="#00695e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="757.88" cy="246.11" r="6" fill="#244eac" stroke="#fff" stroke-width="1.5"/>
+  <path d="M861.37 266.9 m0 -8 l8 8 -8 8 -8 -8Z" fill="#b73a17" stroke="white" stroke-width="1.5"/>
+  <text x="775" y="388" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b73a17" text-anchor="middle">11.80 cm</text>
+  <text x="775" y="418" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#4b627e" text-anchor="middle">13.54 m driven</text>
+  <text x="990" y="132" font-family="Consolas, Liberation Mono, monospace" font-size="18" font-weight="700" fill="#4b627e" text-anchor="middle">SEED 4</text>
+  <rect x="892" y="151" width="196" height="196" rx="1" fill="#fff" stroke="#112540" stroke-width="2.4"/>
+  <path d="M957.3333333333334 151v196M892 216.33333333333331h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M1022.6666666666666 151v196M892 281.66666666666663h196" fill="none" stroke="#cbd7e5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <path d="M972.76 274.93 L1034.4 322.09 L1047.47 332.09 L1044.15 329.55 L1044.15 329.55 L1071.39 234.8 L1078.21 211.07 L1077.03 215.18 L1077.03 215.18 L1050.44 315.81 L1047.08 328.54 L1048.17 324.4 L1048.17 324.4 L1068 280.45 L1075.79 263.19 L1074.07 267 L1074.07 267 L1067.34 315.34 L1065.6 327.84 L1066.19 323.6 L1066.19 323.6 L1068.45 181.91 L1068.63 170.11 L1068.56 174.4 L1068.56 174.4 L1048.87 315.92 L1047.13 328.42 L1047.72 324.17 L1047.72 324.17 L1067.07 283.89 L1069.45 278.95" fill="none" stroke="#00695e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="972.76" cy="274.93" r="6" fill="#244eac" stroke="#fff" stroke-width="1.5"/>
+  <path d="M1078.21 211.07 m0 -8 l8 8 -8 8 -8 -8Z" fill="#b73a17" stroke="white" stroke-width="1.5"/>
+  <text x="990" y="388" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b73a17" text-anchor="middle">8.98 cm</text>
+  <text x="990" y="418" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#4b627e" text-anchor="middle">13.04 m driven</text>
+  <circle cx="43" cy="463" r="6" fill="#244eac" stroke="none" stroke-width="2"/>
+  <text x="61" y="470" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112540" text-anchor="start">Start</text>
+  <path d="M169 463h34" fill="none" stroke="#00695e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="217" y="470" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112540" text-anchor="start">Centre path</text>
+  <path d="M407 454l9 9-9 9-9-9Z" fill="#b73a17"/>
+  <text x="430" y="470" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112540" text-anchor="start">Minimum wall clearance, allowing 6 cm for the body</text>
+</svg>

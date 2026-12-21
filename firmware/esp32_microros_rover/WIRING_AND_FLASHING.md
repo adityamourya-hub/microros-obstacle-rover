@@ -4,6 +4,10 @@ Workstation guide: [`../../README.md`](../../README.md) · Interview Q&A: [`../.
 
 ## Wiring (ESP32 DevKit v1)
 
+![ESP32 connections to the ultrasonic sensor, IMU and TB6612FNG motor driver](../../docs/wiring.svg)
+
+The [pin definitions](include/config.h) and [motor loop](src/main.cpp) are the source for these checks. This is a bench procedure. The [room trials](../../README.md#five-simulated-room-runs) exercise only the Python controller.
+
 | Part | Signal | ESP32 GPIO | Note |
 |---|---|---|---|
 | TB6612FNG | STBY | 13 | HIGH = driver enabled |
@@ -40,6 +44,6 @@ pio run -t clean_microros
 ## Before first drive
 
 1. Wheels off the ground. Send `ros2 topic pub -r 10 /cmd_vel geometry_msgs/Twist "{linear: {x: 0.1}}"` and check that both wheels spin forward. If not, swap that motor's IN1/IN2 pins in `config.h`.
-2. Stop the publisher and check that the wheels stop within 0.5 s (watchdog).
-3. Hold a hand 10 cm in front of the sensor with a forward command running: the wheels must stop (reflex), but turning commands must still work.
+2. Stop the publisher. Measure the time from the last command to zero PWM, then to wheel standstill. The loop checks for command age greater than 500 ms. Record both times separately.
+3. With the wheels still raised, use a flat target at 10 cm. Confirm a fresh range update and zero forward drive on a straight command. Check turning separately. Verify that the target is detected before testing the response.
 4. Measure `MAX_WHEEL_SPEED_MS` (full PWM on the floor) and `MIN_PWM` (lowest duty that moves the robot) and put them in `config.h`.
