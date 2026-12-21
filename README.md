@@ -57,10 +57,6 @@ host controller without an ESP32 or a micro-ROS link.
 ```bash
 pip install numpy opencv-python pillow pytest && python3 demo/room_demo.py
 ```
-
-## Robotics concepts
-
-| Concept | What it means | Where it lives here |
 |---|---|---|
 | **Sense → decide → act loop** | Read sensors, choose an action and drive actuators. | ESP32 senses and acts; the host decides |
 | **Actuator / H-bridge** | A motor needs more current than a GPIO pin can give. An H-bridge (TB6612FNG) switches battery current through the motor in either direction. | `drive_motor()` in `main.cpp` |
